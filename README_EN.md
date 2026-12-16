@@ -4,7 +4,7 @@ English | [简体中文](README.md)
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
-![Version](https://img.shields.io/badge/Latest-v2.2.0-brightgreen)
+![Version](https://img.shields.io/badge/Latest-v2.2.1-brightgreen)
 ![License](https://img.shields.io/github/license/Zropk66/Telegram-Account-Switcher)
 
 A tool for quickly switching and managing multiple Telegram accounts on Windows with high performance. Supports both Symlink and DLL Hook launch modes for flexibility and security.

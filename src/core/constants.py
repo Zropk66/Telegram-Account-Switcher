@@ -4,7 +4,7 @@ from enum import Enum
 
 # --- 应用元数据 ---
 APP_TITLE = "TAS"
-APP_VERSION = "2.2.0"
+APP_VERSION = "2.2.1"
 SINGLE_INSTANCE_LOCK_NAME = "TelegramAccountSwitcher"
 MUTEX_PREFIX = "Global\\"
 

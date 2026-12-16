@@ -757,8 +757,33 @@ BOOL WINAPI h_Shell_NotifyIconA(DWORD dwMessage, PNOTIFYICONDATAA lpData) {
 	return o_Shell_NotifyIconA ? o_Shell_NotifyIconA(dwMessage, lpData) : FALSE;
 }
 
+std::atomic<HWND> g_mainWnd{nullptr};
+
+bool IsChatWindowClass(HWND hWnd) {
+	wchar_t cls[64];
+	if (!GetClassNameW(hWnd, cls, 64)) return false;
+	if (lstrcmpiW(cls, L"#32770") == 0) return false;
+	return wcsncmp(cls, L"Qt", 2) == 0 && wcsstr(cls, L"QWindowIcon") != nullptr;
+}
+
+bool IsMainWindowTarget(HWND hWnd, LPCWSTR text) {
+	if (!hWnd || !text || !*text) return false;
+	HWND mainWnd = g_mainWnd.load();
+	if (mainWnd) return hWnd == mainWnd;
+	if (GetAncestor(hWnd, GA_ROOT) != hWnd) return false;
+	if (GetWindow(hWnd, GW_OWNER) != nullptr) return false;
+	if (GetWindowLongPtrW(hWnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) return false;
+	const LONG_PTR style = GetWindowLongPtrW(hWnd, GWL_STYLE);
+	if ((style & WS_CHILD) || !(style & WS_THICKFRAME)) return false;
+	const bool isQtWindow = IsChatWindowClass(hWnd);
+	const bool isTelegramTitle = wcsncmp(text, L"Telegram", 8) == 0;
+	if (!isQtWindow && !isTelegramTitle) return false;
+	g_mainWnd.store(hWnd);
+	return true;
+}
+
 BOOL WINAPI h_SetWindowTextW(HWND hWnd, LPCWSTR lpString) {
-	if (g_enabled && lpString) {
+	if (g_enabled && IsMainWindowTarget(hWnd, lpString)) {
 		std::wstring tag = GetTagSuffix();
 		std::wstring origText = lpString;
 		if (!origText.empty() && origText.find(L"- [" + tag + L"]") == std::wstring::npos) {
